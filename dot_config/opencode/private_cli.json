@@ -1,0 +1,32 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "theme": {
+    "name": "catppuccin"
+  },
+  "animations": true,
+  "session": {
+    "scrollbar": true,
+    "thinking": "show",
+    "image_preview": true,
+    "permissions": "prompt"
+  },
+  "tabs": {
+    "indicators": "status"
+  },
+  "diffs": {
+    "view": "auto"
+  },
+  "prompt": {
+    "image_preview": true
+  },
+  "attention": {
+    "notifications": true,
+    "sound": true
+  },
+  "terminal": {
+    "copy": "select"
+  },
+  "plugins": [
+    "opencode-quotes-plugin"
+  ]
+}
