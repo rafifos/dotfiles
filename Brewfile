@@ -46,6 +46,7 @@ if OS.mac?
 
   cask '1password'
   cask 'android-platform-tools'
+  cask 'android-studio'
   cask 'blip'
   cask 'codexbar'
   cask 'docker-desktop'
