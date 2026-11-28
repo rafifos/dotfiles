@@ -9,7 +9,10 @@
 default-cache-ttl 10800
 max-cache-ttl 21600
 
-{{ if eq .chezmoi.os "darwin" -}}
-# Uses the pinentry program defined in /usr/bin/pinentry.
+{{- if eq .chezmoi.os "darwin" }}
 pinentry-program /opt/homebrew/bin/pinentry-mac
-{{ end -}}
+{{- else if lookPath "pinentry-qt" }}
+pinentry-program {{ lookPath "pinentry-qt" }}
+{{- else if lookPath "pinentry-gnome3" }}
+pinentry-program {{ lookPath "pinentry-gnome3" }}
+{{- end }}
