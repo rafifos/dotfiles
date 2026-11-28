@@ -8,7 +8,13 @@ if status --is-interactive
 
     # Add "safety net" for basic but irreversible file system operations by using
     # verbose and interactive command modes.
-    abbr -a -g cp 'cp -vi'
+    # On Linux, --reflink keeps Btrfs/XFS copies instant when possible, and
+    # --sparse preserves holes in zero-filled files (ISOs, disk images).
+    if test (uname) = Linux
+        abbr -a -g cp 'cp -vi --reflink=auto --sparse=always'
+    else
+        abbr -a -g cp 'cp -vi'
+    end
     abbr -a -g mv 'mv -vi'
     abbr -a -g rm 'rm -vi'
 

@@ -5,7 +5,6 @@ end
 
 # Plugins used in this environment
 fundle plugin "jorgebucaran/autopair.fish"
-fundle plugin catppuccin/fish
 fundle plugin franciscolourenco/done
 fundle plugin gazorby/fish-abbreviation-tips
 fundle plugin meaningful-ooo/sponge
