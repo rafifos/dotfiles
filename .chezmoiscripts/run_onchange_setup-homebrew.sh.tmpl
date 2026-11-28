@@ -3,7 +3,16 @@
 
 # Setups Homebrew and installs packages from the Brewfile.
 
-{{- template "shellscript" -}}
+{{ template "shellscript" -}}
+
+# Homebrew is only set up on macOS and Debian-based Linux.
+{{ if eq .chezmoi.os "linux" }}
+{{-   if not (contains "debian" .chezmoi.osRelease.idLike) }}
+exit 0
+{{-   end }}
+{{- else if ne .chezmoi.os "darwin" }}
+exit 0
+{{ end }}
 
 readonly curr_dir="{{- .chezmoi.sourceDir -}}"
 readonly root_dir="{{- .chezmoi.workingTree -}}"
