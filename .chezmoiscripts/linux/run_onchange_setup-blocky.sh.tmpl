@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC1009,1036,SC1054,SC1056,SC1072,SC1073,SC1083
+
+# Installs a Blocky overlay on top of the CachyOS-generated configuration and
+# makes Blocky load the whole config directory. DNS routing is left to
+# `cachyos-hello dns`, which configures the NetworkManager connection.
+
+{{- template "linux" . -}}
+{{- template "shellscript" -}}
+{{- template "arch" . }}
+
+readonly config_dir="/etc/blocky"
+readonly overlay_file="$config_dir/zz-custom.yml"
+readonly dropin_dir="/etc/systemd/system/blocky.service.d"
+readonly dropin_file="$dropin_dir/10-config-dir.conf"
+readonly dispatcher_dir="/etc/NetworkManager/dispatcher.d"
+readonly dispatcher_file="$dispatcher_dir/91-blocky-dns"
+
+readonly nextdns_id="2138ed"
+
+# Device name sent to NextDNS. Override with NEXTDNS_DEVICE, otherwise use the
+# current hostname. Sanitized and resolved at template time so changing it
+# re-runs this script. NextDNS only accepts [a-zA-Z0-9-] here.
+readonly nextdns_device={{ regexReplaceAll "[^a-zA-Z0-9-]" (env "NEXTDNS_DEVICE" | default .chezmoi.hostname) "-" | quote }}
+
+readonly nextdns_dot_host="${nextdns_device}-${nextdns_id}.dns.nextdns.io"
+readonly nextdns_doq_endpoint="quic:${nextdns_dot_host}"
+readonly nextdns_doh_url="https://dns.nextdns.io/${nextdns_id}/${nextdns_device}"
+readonly ipv4_primary="45.90.28.74"
+readonly ipv4_secondary="45.90.30.74"
+readonly ipv6_primary="2a07:a8c0::21:38ed"
+readonly ipv6_secondary="2a07:a8c1::21:38ed"
+readonly bootstrap_ipv4="${ipv4_primary},${ipv4_secondary}"
+readonly bootstrap_ipv6="${ipv6_primary},${ipv6_secondary}"
+
+if ! check_binary "blocky"; then
+  verbose_print "Blocky is not installed, skipping"
+  exit 0
+fi
+
+verbose_print "Writing Blocky overlay: $overlay_file"
+run_as_root mkdir -p "$config_dir"
+run_as_root tee "$overlay_file" >/dev/null <<EOF
+# Overlay for the CachyOS Hello-generated config. Blocky loads the whole
+# directory in lexical order: "blocky.yml" first, this file afterwards.
+# Lists are replaced wholesale; mappings are merged key by key.
+# yaml-language-server: \$schema=https://raw.githubusercontent.com/0xERR0R/blocky/v0.37.0/docs/config.schema.json
+
+upstreams:
+  groups:
+    default:
+      # DoQ first, then DoH, then DoT. Plain DNS is the last resort.
+      - ${nextdns_doq_endpoint}:853
+      - ${nextdns_doh_url}
+      - tcp-tls:${nextdns_dot_host}:853
+
+      - tcp+udp:${ipv4_primary}:53
+      - tcp+udp:${ipv4_secondary}:53
+      - "tcp+udp:[${ipv6_primary}]:53"
+      - "tcp+udp:[${ipv6_secondary}]:53"
+
+  strategy: strict
+  timeout: 5s
+  userAgent: "CachyOS/blocky"
+  quic:
+    keepAlivePeriod: 15s
+    maxIdleTimeout: 30s
+
+connectIPVersion: dual
+
+bootstrapDns:
+  - upstream: tcp-tls:${nextdns_id}.dns.nextdns.io:853
+    ips:
+      - ${ipv4_primary}
+      - ${ipv4_secondary}
+      - "${ipv6_primary}"
+      - "${ipv6_secondary}"
+
+ports:
+  dns:
+    - 127.0.0.1:53
+    - "[::1]:53"
+
+caching:
+  minTime: 5m
+  maxTime: 30m
+  prefetching: true
+  prefetchThreshold: 5
+  maxItemsCount: 10000
+
+hostsFile:
+  sources:
+    - /etc/hosts
+
+log:
+  level: info
+  format: text
+  privacy: false
+EOF
+run_as_root chown root:root "$overlay_file"
+run_as_root chmod 0644 "$overlay_file"
+
+verbose_print "Writing the Blocky systemd drop-in: $dropin_file"
+run_as_root mkdir -p "$dropin_dir"
+run_as_root tee "$dropin_file" >/dev/null <<'EOF'
+[Service]
+ExecStart=
+ExecStart=/usr/bin/blocky --config /etc/blocky
+EOF
+run_as_root chown root:root "$dropin_file"
+run_as_root chmod 0644 "$dropin_file"
+
+# Covers connections created after this script ran: on every activation, point
+# the link's DNS at the local Blocky instance. VPN links are left untouched so
+# split DNS keeps working.
+if [[ -d "$dispatcher_dir" ]]; then
+  verbose_print "Installing $dispatcher_file"
+  run_as_root tee "$dispatcher_file" >/dev/null <<'EOF'
+#!/bin/sh
+case "$2" in
+  up|connectivity-change) ;;
+  *) exit 0 ;;
+esac
+case "$DEVICE_IFACE" in
+  ""|lo|tun*|tap*|wg*|vpn*) exit 0 ;;
+esac
+exec /usr/bin/resolvectl dns "$DEVICE_IFACE" 127.0.0.1 ::1
+EOF
+  run_as_root chown root:root "$dispatcher_file"
+  run_as_root chmod 0755 "$dispatcher_file"
+fi
+
+# Uses CachyOS' own tool to write blocky.yml and point every NetworkManager
+# connection at the local Blocky instance (ipv4.dns=127.0.0.1,
+# ipv6.dns=::1, ignore-auto-dns=yes). DoQ is the default transport.
+if check_binary "cachyos-hello"; then
+  verbose_print "Configuring the NetworkManager connections via cachyos-hello"
+  while IFS= read -r conn; do
+    [[ -n "$conn" && "$conn" != "lo" ]] || continue
+
+    verbose_print "Configuring DNS for: $conn"
+    if ! cachyos-hello dns set-custom \
+      --connection "$conn" \
+      --doq \
+      --doq-endpoint "$nextdns_doq_endpoint" \
+      --ipv4 "$bootstrap_ipv4" \
+      --ipv6 "$bootstrap_ipv6" >/dev/null; then
+      verbose_print "Failed to configure DNS for: $conn"
+    fi
+  done < <(cachyos-hello dns list-connections 2>/dev/null | sed -n 's/^- //p')
+else
+  verbose_print "cachyos-hello is not installed, skipping the per-connection DNS"
+fi
+
+verbose_print "Validating the Blocky configuration"
+run_as_root blocky validate --config "$config_dir"
+
+verbose_print "Enabling and restarting Blocky"
+run_as_root systemctl daemon-reload
+run_as_root systemctl enable blocky.service
+run_as_root systemctl restart blocky.service
+
+if ! run_as_root systemctl is-active --quiet blocky.service; then
+  script_exit "Blocky failed to start" 1
+fi
+
+# cachyos-hello only reapplies the active connection, and the dispatcher only
+# fires on future events, so refresh the links that are up right now.
+if check_binary "nmcli" && [[ -x "$dispatcher_file" ]]; then
+  while IFS=: read -r dev state; do
+    [[ "$state" == "connected" ]] || continue
+
+    verbose_print "Pointing $dev at Blocky"
+    run_as_root env DEVICE_IFACE="$dev" "$dispatcher_file" "$dev" up
+  done < <(nmcli -t -f DEVICE,STATE device status)
+fi
+
