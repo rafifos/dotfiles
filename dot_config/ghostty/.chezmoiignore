@@ -1,0 +1,3 @@
+{{ if and (not (lookPath "ghostty")) (not (stat "/Applications/Ghostty.app")) }}
+**
+{{ end }}

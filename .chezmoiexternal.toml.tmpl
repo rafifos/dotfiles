@@ -3,6 +3,7 @@
 # +------------+
 
 # Fish shell themes
+{{ if lookPath "fish" }}
 [".config/fish/themes"]
 type = "archive"
 url = "https://github.com/catppuccin/fish/archive/main.tar.gz"
@@ -10,8 +11,10 @@ exact = true
 stripComponents = 2
 include = ["*/themes/*.theme"]
 refreshPeriod = "168h"
+{{ end }}
 
 # bat themes
+{{ if or (lookPath "bat") (lookPath "batcat") }}
 [".config/bat/themes"]
 type = "archive"
 url = "https://github.com/catppuccin/bat/archive/main.tar.gz"
@@ -19,15 +22,19 @@ exact = true
 stripComponents = 2
 include = ["*/themes/*.tmTheme"]
 refreshPeriod = "168h"
+{{ end }}
 
 # delta themes
+{{ if lookPath "delta" }}
 [".config/delta/themes/catppuccin.gitconfig"]
 type = "archive-file"
 url = "https://github.com/catppuccin/delta/archive/main.tar.gz"
 path = "delta-main/catppuccin.gitconfig"
 refreshPeriod = "168h"
+{{ end }}
 
 # atuin themes
+{{ if lookPath "atuin" }}
 [".config/atuin/themes"]
 type = "archive"
 url = "https://github.com/catppuccin/atuin/archive/main.tar.gz"
@@ -35,9 +42,11 @@ exact = true
 stripComponents = 3
 include = ["*/themes/**/*.toml"]
 refreshPeriod = "168h"
+{{ end }}
 
 {{- if eq .chezmoi.os "darwin" }}
 
+{{ if stat "/Applications/Xcode.app" }}
 # Xcode themes
 ["Library/Developer/Xcode/UserData/FontAndColorThemes"]
 type = "archive"
@@ -46,7 +55,9 @@ exact = true
 stripComponents = 2
 include = ["*/themes/*.xccolortheme"]
 refreshPeriod = "168h"
+{{ end }}
 
+{{ if or (lookPath "ghostty") (stat "/Applications/Ghostty.app") }}
 # Ghostty themes
 [".config/ghostty/themes"]
 type = "archive"
@@ -64,5 +75,6 @@ exact = true
 stripComponents = 1
 include = ["**/*.glsl"]
 refreshPeriod = "168h"
+{{ end }}
 
 {{- end }}

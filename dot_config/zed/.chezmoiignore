@@ -1,0 +1,3 @@
+{{ if and (not (lookPath "zed")) (not (lookPath "zeditor")) }}
+**
+{{ end }}

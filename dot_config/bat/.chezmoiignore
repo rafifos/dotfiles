@@ -1,0 +1,3 @@
+{{ if and (not (lookPath "bat")) (not (lookPath "batcat")) }}
+**
+{{ end }}
