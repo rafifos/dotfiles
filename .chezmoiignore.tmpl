@@ -1,5 +1,5 @@
 # System files
-dot_DS_Store
+.DS_Store
 
 # Project files
 LICENSE
@@ -11,10 +11,11 @@ Brewfile.lock.json
 
 {{ if ne .chezmoi.os "linux" }}
 .chezmoiscripts/linux/**
-{{ else if ne .chezmoi.os "macos" }}
+{{ end }}
+
+{{ if ne .chezmoi.os "darwin" }}
 .chezmoiscripts/macos/**
-dot_aws/**
-dot_config/ghostty/**
-dot_config/zed/**
-dot_vscode-office-viewer.json
+.aws/**
+.config/ghostty/**
+.vscode-office-viewer.json
 {{ end }}
