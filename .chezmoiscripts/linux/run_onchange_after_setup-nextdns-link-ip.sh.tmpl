@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC1009,1036,SC1054,SC1056,SC1072,SC1073,SC1083
+
+# Installs the NextDNS linked-IP updater: a systemd timer plus a
+# NetworkManager dispatcher that triggers it when the network comes up.
+# The token lives in the encrypted file below and is never rendered here.
+
+{{- template "linux" . -}}
+{{- template "shellscript" -}}
+
+{{ if stat (joinPath .chezmoi.sourceDir "dot_config/private_nextdns/encrypted_private_link-ip") -}}
+# token hash: {{ include "dot_config/private_nextdns/encrypted_private_link-ip" | sha256sum }}
+{{ end -}}
+readonly secret_file="{{ .chezmoi.homeDir }}/.config/nextdns/link-ip"
+readonly config_dir="/etc/nextdns"
+readonly config_file="$config_dir/link-ip"
+readonly unit_dir="/etc/systemd/system"
+readonly service_file="$unit_dir/nextdns-link-ip.service"
+readonly timer_file="$unit_dir/nextdns-link-ip.timer"
+readonly dispatcher_dir="/etc/NetworkManager/dispatcher.d"
+readonly dispatcher_file="$dispatcher_dir/90-nextdns-link-ip"
+
+if [[ ! -f "$secret_file" ]]; then
+  verbose_print "Missing $secret_file, skipping the NextDNS linked IP setup"
+  exit 0
+fi
+
+if ! check_binary "curl"; then
+  script_exit "Missing dependency: curl" 1
+fi
+
+verbose_print "Installing $config_file"
+run_as_root install -d -m 0755 "$config_dir"
+run_as_root install -m 0600 -o root -g root "$secret_file" "$config_file"
+
+verbose_print "Installing $service_file"
+run_as_root tee "$service_file" >/dev/null <<'EOF'
+[Unit]
+Description=Update the NextDNS linked IP
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/nextdns/link-ip
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'exec /usr/bin/curl -fsS --max-time 15 "$(cat /etc/nextdns/link-ip)"'
+EOF
+run_as_root chmod 0644 "$service_file"
+
+verbose_print "Installing $timer_file"
+run_as_root tee "$timer_file" >/dev/null <<'EOF'
+[Unit]
+Description=Periodically update the NextDNS linked IP
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=15min
+RandomizedDelaySec=1min
+AccuracySec=1min
+Unit=nextdns-link-ip.service
+
+[Install]
+WantedBy=timers.target
+EOF
+run_as_root chmod 0644 "$timer_file"
+
+if [[ -d "$dispatcher_dir" ]]; then
+  verbose_print "Installing $dispatcher_file"
+  run_as_root tee "$dispatcher_file" >/dev/null <<'EOF'
+#!/bin/sh
+# Updates the NextDNS linked IP when NetworkManager brings an interface up.
+case "$2" in
+  up|connectivity-change) ;;
+  *) exit 0 ;;
+esac
+
+exec /usr/bin/systemctl --no-block start nextdns-link-ip.service
+EOF
+  run_as_root chown root:root "$dispatcher_file"
+  run_as_root chmod 0755 "$dispatcher_file"
+fi
+
+verbose_print "Enabling the NextDNS linked IP timer"
+run_as_root systemctl daemon-reload
+run_as_root systemctl enable nextdns-link-ip.timer
+run_as_root systemctl restart nextdns-link-ip.timer
+run_as_root systemctl start nextdns-link-ip.service || verbose_print "Initial linked IP update failed, the timer will retry"
