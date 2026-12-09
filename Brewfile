@@ -30,7 +30,6 @@ if OS.mac?
   brew 'ghostscript'
   brew 'imagemagick'
 
-  brew '1password-cli'
   brew 'awscli'
   brew 'gpg'
   brew 'hostess'
@@ -46,6 +45,7 @@ if OS.mac?
   brew 'media-control'
 
   cask '1password'
+  cask '1password-cli'
   cask 'android-platform-tools'
   cask 'android-studio'
   cask 'blip'
