@@ -1,4 +1,4 @@
-{{ if not (contains "debian" .chezmoi.osRelease.idLike) }}
+{{ if not (contains "debian" (dig "idLike" "" .chezmoi.osRelease)) }}
 apt.fish
 sudo.fish
 {{ end }}

@@ -1,0 +1,3 @@
+{{ if and (not (lookPath "op")) (not (stat "/Applications/1Password.app")) }}
+**
+{{ end }}

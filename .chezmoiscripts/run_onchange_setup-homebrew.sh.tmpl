@@ -7,7 +7,7 @@
 
 # Homebrew is only set up on macOS and Debian-based Linux.
 {{ if eq .chezmoi.os "linux" }}
-{{-   if not (contains "debian" .chezmoi.osRelease.idLike) }}
+{{-   if not (contains "debian" (dig "idLike" "" .chezmoi.osRelease)) }}
 exit 0
 {{-   end }}
 {{- else if ne .chezmoi.os "darwin" }}

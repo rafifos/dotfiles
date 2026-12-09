@@ -7,11 +7,11 @@
 {{- template "shellscript" -}}
 
 # Base packages needed by all machines.
-{{ if contains "arch" .chezmoi.osRelease.idLike }}
+{{ if contains "arch" (dig "idLike" "" .chezmoi.osRelease) }}
 run_as_root pacman -S --needed --noconfirm base-devel \
   file \
   git
-{{ else if contains "debian" .chezmoi.osRelease.idLike }}
+{{ else if contains "debian" (dig "idLike" "" .chezmoi.osRelease) }}
 run_as_root apt update
 run_as_root apt full-upgrade --assume-yes
 run_as_root apt install --assume-yes build-essential \
