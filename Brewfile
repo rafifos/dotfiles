@@ -30,6 +30,7 @@ if OS.mac?
   brew 'ghostscript'
   brew 'imagemagick'
 
+  brew '1password-cli'
   brew 'awscli'
   brew 'gpg'
   brew 'hostess'
