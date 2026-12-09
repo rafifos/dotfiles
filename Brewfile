@@ -1,9 +1,9 @@
 tap 'beeftornado/rmtree', trusted: {
-  formula:  "brew-rmtree",
-  command:  "rmtree",
+  formula: "brew-rmtree",
+  command: "rmtree",
 }
 
-tap 'hashicorp/tap', {
+tap 'hashicorp/tap', trusted: {
   formulae: ["terraform", "terraform-ls"],
 }
 
@@ -15,7 +15,7 @@ tap 'rafifos/tap', trusted: true
 
 if OS.mac?
   tap 'jnsahaj/lumen', trusted: {
-    formula:  "lumen",
+    formula: "lumen",
   }
 
   tap 'steipete/tap', trusted: {
