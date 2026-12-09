@@ -411,3 +411,8 @@ if [[ $EUID -eq 0 ]]; then
 else
   lock_init user
 fi
+
+# Prints which script is in progress, so a `chezmoi apply` run shows its scripts
+# and not only their output. `pretty_print` always prints; `verbose_print` stays
+# opt-in for the step detail.
+pretty_print "=== $script_name" "${fg_blue}${ta_bold-}"
