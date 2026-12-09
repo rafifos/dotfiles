@@ -31,6 +31,9 @@ test -d ~/.linuxbrew; and eval (~/.linuxbrew/bin/brew shellenv)
 test -d /home/linuxbrew/.linuxbrew; and eval (/home/linuxbrew/.linuxbrew/bin/brew shellenv)
 test -d /opt/homebrew; and eval (/opt/homebrew/bin/brew shellenv)
 
+# Disables automatic updates for Homebrew casks.
+set -Ux HOMEBREW_NO_UPGRADE_AUTO_UPDATES_CASKS 1
+
 # Prepends local binary directory if it's present.
 test -d ~/.local/bin; and fish_add_path ~/.local/bin
 
