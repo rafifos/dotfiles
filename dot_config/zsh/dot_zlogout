@@ -1,0 +1,12 @@
+#!/usr/bin/env zsh
+# ~/.config/zsh/.zlogout: logout phase.
+#
+# A login shell sources this file when it exits normally. It does not run when
+# `exec` replaces the shell, and it does not run for a non-login shell.
+#
+# A module reached from here can use the `logout` role only. The usual content
+# is cleanup for one machine, in `90-local`.
+
+source $ZDOTDIR/modules.zsh
+
+_zsh_source_phase logout

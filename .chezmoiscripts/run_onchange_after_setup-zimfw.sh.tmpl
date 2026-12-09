@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC1009,1036,SC1054,SC1056,SC1072,SC1073,SC1083
+
+# Downloads the zimfw plugin manager and installs the modules in `.zimrc`.
+#
+# This script runs on a change of `.zimrc`, not on shell startup, so the first
+# prompt of a new machine does not wait for a set of `git clone` calls.
+#
+# hash: {{ include "dot_config/zsh/zimrc" | sha256sum }}
+
+{{ template "shellscript" -}}
+
+readonly zim_home="${XDG_DATA_HOME:-$HOME/.local/share}/zim"
+readonly zim_config_file="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/zimrc"
+
+# The plugin manager is not in Homebrew, so this file downloads it directly.
+# The version file in `zim_home` records the release that is in place.
+if [[ ! -e "${zim_home}/zimfw.zsh" ]]; then
+  verbose_print "Downloading the zimfw plugin manager ..."
+
+  if check_binary "curl"; then
+    curl -fsSL --create-dirs -o "${zim_home}/zimfw.zsh" \
+      https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh \
+      || script_exit "Unable to download zimfw.zsh" 1
+  elif check_binary "wget"; then
+    mkdir -p "${zim_home}"
+    wget -nv -O "${zim_home}/zimfw.zsh.tmp" \
+      https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh \
+      && mv -f "${zim_home}/zimfw.zsh.tmp" "${zim_home}/zimfw.zsh" \
+      || { rm -f "${zim_home}/zimfw.zsh.tmp"; script_exit "Unable to download zimfw.zsh" 1; }
+  else
+    script_exit "Neither curl nor wget is available" 1
+  fi
+fi
+
+if [[ ! -f "${zim_config_file}" ]]; then
+  verbose_print "Missing ${zim_config_file}, skipping the zimfw setup"
+  exit 0
+fi
+
+# `zimfw init` installs a missing module, removes a module that `.zimrc` no
+# longer lists, and writes the static `${zim_home}/init.zsh`.
+#
+# `zimfw.zsh` is a Zsh script, not a Bash script, so a Zsh process runs it.
+# It reads `ZIM_CONFIG_FILE`, and without that variable it falls back to its own
+# default module set at `~/.zimrc`. Both variables must be passed.
+verbose_print "Installing the zimfw modules ..."
+ZIM_HOME="${zim_home}" ZIM_CONFIG_FILE="${zim_config_file}" \
+  zsh -c 'source "${ZIM_HOME}/zimfw.zsh" init -q' \
+  || script_exit "Unable to install the zimfw modules" 1
+
+verbose_print "zimfw is ready"

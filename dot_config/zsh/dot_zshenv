@@ -1,0 +1,12 @@
+#!/usr/bin/env zsh
+# ~/.config/zsh/.zshenv: environment phase.
+#
+# Every shell sources this file: `zsh -c`, a script with a zsh shebang, a
+# remote ssh/scp/rsync session, and an editor integration.
+#
+# A module reached from here can use the `environment` and `options` roles
+# only. The other roles belong to `.zshrc`.
+
+source $ZDOTDIR/modules.zsh
+
+_zsh_source_phase env

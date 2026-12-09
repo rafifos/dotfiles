@@ -6,5 +6,10 @@
     "work": "shellscript",
     "dot_gitconfig.tmpl": "gitconfig",
     "private_settings.json": "jsonc",
+    "dot_zshenv": "shellscript",
+    "dot_zprofile": "shellscript",
+    "dot_zshrc": "shellscript",
+    "dot_zlogout": "shellscript",
+    "zimrc": "shellscript"
   }
 }

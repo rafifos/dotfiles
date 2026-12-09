@@ -1,0 +1,50 @@
+#!/usr/bin/env zsh
+# ~/.config/zsh/.zshrc: interactive phase.
+#
+# Only an interactive shell sources this file. A module reached from here can
+# use the `aliases`, `functions`, `key_bindings`, `completion` and `init`
+# roles.
+
+# Private data. The chezmoi source keeps this file encrypted, and a machine
+# without it starts normally.
+[[ -f $ZDOTDIR/private.zsh ]] && source $ZDOTDIR/private.zsh
+
+# +-------+
+# + zimfw +
+# +-------+
+# zimfw setup is manual. Put it here, before the modules, so a module can use
+# the `fpath` and the completions that zim supplies.
+# @see: https://github.com/zimfw/zimfw#set-up-zshrc
+ZIM_CONFIG_FILE=~/.config/zsh/zimrc
+ZIM_HOME=${XDG_DATA_HOME:-$HOME/.local/share}/zim
+
+# Download zimfw plugin manager if missing.
+# `.chezmoiscripts/run_onchange_after_setup-zimfw` does the same download, so
+# this block only serves a shell that starts before that script has run.
+if [[ ! -e ${ZIM_HOME}/zimfw.zsh ]]; then
+  if (( ${+commands[curl]} )) && [[ -x ${commands[curl]} ]]; then
+    curl -fsSL --create-dirs -o ${ZIM_HOME}/zimfw.zsh \
+      https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh
+  else
+    mkdir -p ${ZIM_HOME} && \
+      wget -nv -O ${ZIM_HOME}/zimfw.zsh.tmp \
+        https://github.com/zimfw/zimfw/releases/latest/download/zimfw.zsh && \
+      mv -f ${ZIM_HOME}/zimfw.zsh.tmp ${ZIM_HOME}/zimfw.zsh || \
+      rm -f ${ZIM_HOME}/zimfw.zsh.tmp
+  fi
+fi
+
+# Install missing modules and update ${ZIM_HOME}/init.zsh if missing or outdated.
+# `chezmoi apply` runs the script above for the normal case. This block is the
+# fallback for a changed `.zimrc` that no `chezmoi apply` has seen yet.
+if [[ ! ${ZIM_HOME}/init.zsh -nt ${ZIM_CONFIG_FILE:-${ZDOTDIR:-${HOME}}/.zimrc} ]]; then
+  source ${ZIM_HOME}/zimfw.zsh init
+fi
+
+# Initialize modules. A missing file means the setup failed, and the shell
+# continues without a plugin, not with an error.
+[[ -f ${ZIM_HOME}/init.zsh ]] && source ${ZIM_HOME}/init.zsh
+
+source $ZDOTDIR/modules.zsh
+
+_zsh_source_phase interactive

@@ -1,0 +1,13 @@
+#!/usr/bin/env zsh
+# ~/.config/zsh/.zprofile: login phase.
+#
+# A login shell sources this file after `.zshenv` and before `.zshrc`. zsh
+# reads the file from `$ZDOTDIR`, which `~/.zshenv` sets.
+#
+# A module reached from here can use the `login` role only. Put one-time login
+# work in that role. Make the work idempotent, because a nested login shell
+# reads this file again.
+
+source $ZDOTDIR/modules.zsh
+
+_zsh_source_phase login

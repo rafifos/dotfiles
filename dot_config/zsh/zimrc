@@ -1,0 +1,40 @@
+#!/usr/bin/env zsh
+# Plugin manager configuration. zsh never sources this file; only zimfw reads it.
+
+# Caches the output of `tool init zsh` calls and compiles the result.
+# Must come before any module whose `init.zsh` calls `smartcache`.
+zmodule QuarticCat/zsh-smartcache
+
+# Additional completion definitions for commands that Zsh does not cover.
+# It adds files to `fpath`, so it must load before `compinit` reads the path.
+zmodule zsh-users/zsh-completions
+
+# Applies the correct bindkey for each input event: arrows, Home, End, Delete,
+# Ctrl-X Ctrl-E, `magic-space`, URL quoting and the application keypad mode.
+# This module replaces the `00-core/key_bindings` role.
+# `00-core/options.zsh` turns on its double-dot expansion.
+zmodule input
+
+# Extracts an archive when its name alone is typed as a command.
+zmodule archive
+
+# Sets the terminal title to the current directory. The default format is
+# `%n@%m: %~`, which is user, host and path. To change it, set
+# `zstyle ':zim:termtitle' format` before this file loads.
+# `Apple_Terminal` receives the path instead, which drives its proxy icon.
+zmodule termtitle
+
+# Feature rich syntax highlighting for Zsh.
+zmodule zdharma-continuum/fast-syntax-highlighting
+
+# Fish-like autosuggestions. `30-zsh-autosuggestions` holds its settings.
+zmodule zsh-users/zsh-autosuggestions
+
+# Runs `compinit` and configures the completion system. Without this module
+# nothing calls `compinit`, so every completion file in `fpath` stays unused.
+# Load it after the modules that add completion files to `fpath`.
+zmodule zimfw/completion
+
+# Closes, deletes and skips matching delimiters. The equivalent of the
+# `autopair.fish` plugin. Load it last, after the completion definitions.
+zmodule hlissner/zsh-autopair
