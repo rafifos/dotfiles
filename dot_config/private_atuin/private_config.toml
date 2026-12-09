@@ -38,7 +38,7 @@
 
 ## which search mode to use
 ## possible values: prefix, fulltext, fuzzy, skim
-# search_mode = "fuzzy"
+search_mode = "daemon-fuzzy"
 
 ## which filter mode to use by default
 ## possible values: "global", "host", "session", "directory", "workspace"
@@ -258,7 +258,9 @@ secrets_filter = true
  ##    https://ogeon.github.io/docs/palette/master/palette/named/index.html
  ## If you provide a custom theme file, it should be  called "NAME.toml" and the theme below
  ## should be the stem, i.e. `theme = "NAME"` for your chosen NAME.
- name = "catppuccin-mocha-lavender"
+ autostart = true
+ enabled   = true
+ name      = "catppuccin-mocha-lavender"
 
  ## Whether the theme manager should output normal or extra information to help fix themes.
  ## Boolean, true or false. If unset, left up to the theme manager.
@@ -269,3 +271,6 @@ secrets_filter = true
  ## The "workspace" mode is skipped when not in a workspace or workspaces = false.
  ## Default filter mode can be overridden with the filter_mode setting.
  # filters = [ "global", "host", "session", "workspace", "directory" ]
+
+[threads]
+ enabled = true
