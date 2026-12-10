@@ -88,7 +88,9 @@ function refreshenv() {
 
   for cache_path in $cache_paths; do
     [[ -e $cache_path ]] || continue
-    rm -rf -- $cache_path
+    # `command` skips the `rm` wrapper in `10-coreutils`, which is interactive
+    # and prints a deprecation warning.
+    command rm -rf -- $cache_path
     print -- "Removed $cache_path"
   done
 
