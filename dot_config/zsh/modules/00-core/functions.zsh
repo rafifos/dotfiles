@@ -40,12 +40,13 @@ function _cached_comp() {
   local name=${1:?name required}
   shift
 
-  # `smartcache comp NAME CMD...` uses NAME as the completion file name and
-  # `CMD...` as the command, so it only fits a program whose file name matches
-  # its command. For `mo`, the file is `_mole`, so this function keeps its own
-  # cache in that case.
+  # `smartcache comp NAME ARGS...` writes `_NAME` and runs `NAME ARGS...`, so
+  # NAME carries the command twice: once as the file name, once as the program.
+  # The call therefore passes `$@` alone, and only for a program whose
+  # completion file name matches its command. For `mo` the file is `_mole`, so
+  # that case keeps its own cache below.
   if (($+functions[smartcache])) && [[ $name == ${1:t} ]]; then
-    smartcache comp "$name" "$@"
+    smartcache comp "$@"
     return
   fi
 
