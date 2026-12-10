@@ -67,3 +67,30 @@ function _cached_comp() {
     return 1
   fi
 }
+
+#;
+# refreshenv()
+# Deletes the caches that a shell writes: the `smartcache` output, the generated
+# completion files in `fpath`, and the `compinit` dump. The next shell rebuilds
+# them, so a stale completion or a cached output goes away.
+# The name matches the `refreshenv` of the fish shell, where it resets the
+# stored variables. This shell has no stored variables, so the targets differ.
+#"
+function refreshenv() {
+  local -a cache_paths=(
+    ${ZSH_SMARTCACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh-smartcache}
+    ${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions
+    $ZDOTDIR/.zcompdump(N)
+    $ZDOTDIR/.zcompdump.zwc(N)
+    $ZDOTDIR/.zcompdump.dat(N)
+  )
+  local cache_path
+
+  for cache_path in $cache_paths; do
+    [[ -e $cache_path ]] || continue
+    rm -rf -- $cache_path
+    print -- "Removed $cache_path"
+  done
+
+  print 'Done. Open a new shell to rebuild the caches.'
+}
