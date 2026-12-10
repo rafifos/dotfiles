@@ -18,6 +18,10 @@ zmodule input
 # Extracts an archive when its name alone is typed as a command.
 zmodule archive
 
+# Auto-expanding abbreviations, the equivalent of `abbr` in the fish shell.
+# `30-abbr` holds the abbreviations and the scope settings.
+zmodule olets/zsh-abbr
+
 # Sets the terminal title to the current directory. The default format is
 # `%n@%m: %~`, which is user, host and path. To change it, set
 # `zstyle ':zim:termtitle' format` before this file loads.

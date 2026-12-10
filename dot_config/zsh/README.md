@@ -167,3 +167,21 @@ zimfw supplies the plugins, the completions, and the prompt programs. This tree
 supplies their settings and the environment in which they run. Do not commit
 plugin source here. Do not put behaviour in a `30-*` module when zim already
 supplies that behaviour.
+
+## Abbreviations
+
+`30-abbr` holds the abbreviations, which the `olets/zsh-abbr` plugin from
+`.zimrc` supplies. An abbreviation expands as you type, so the history holds the
+full command. An alias hides the expansion from the history.
+
+Use an abbreviation for a name that only adds flags to the command it names.
+Keep an alias when the name runs something else, or when a function does more
+than the expansion.
+
+```zsh
+abbr -S --force --quieter cp="cp -vi"
+```
+
+`-S` keeps the abbreviation in the session, so chezmoi owns the list. The
+plugin then never writes a file that the repository does not track. `--force` is
+necessary, because the plugin refuses a name that is also a command name.

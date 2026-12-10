@@ -34,13 +34,13 @@ typeset -ga ZSH_MODULES=(
   20-ripgrep:rg
   20-rip:rip
   20-ouch:ouch
-  20-httpie:http
   20-npq:npq-hero
   20-rsync:rsync
   20-nala:nala
   20-rustup:rustup
   20-op:op
   30-fzf:fzf
+  30-abbr
   30-atuin:atuin
   30-zoxide:zoxide
   30-starship:starship

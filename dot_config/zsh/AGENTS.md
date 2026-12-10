@@ -87,6 +87,10 @@ directly. Do not rely on the manifest for that test.
 - A module that only sets plugin options does nothing when that plugin is
   absent, and it gives no error. Check `.zimrc` before you trust it.
 - Four modules of that kind existed here. They are gone.
+- `abbr` refuses a name that is also a command name, and `cp` is a command name.
+  Pass `--force`, and `--quieter` so the shell startup stays silent.
+- A `--user` abbreviation writes to the plugin file, which the repository does
+  not track. Use `--session` so chezmoi stays the only source.
 - `alias sudo='sudo '` is in `10-sudo`. A function with the name `sudo` or
   `apt` prevents alias expansion for `sudo <alias>`. Keep these as aliases, or
   as functions that call `command`.

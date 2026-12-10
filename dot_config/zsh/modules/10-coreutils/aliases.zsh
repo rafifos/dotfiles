@@ -2,21 +2,8 @@
 # Handy alias to automagically switch to a temporary folder.
 alias mktempd='cd $(mktemp -d)'
 
-# Add "safety net" for basic but irreversible file system operations by using
-# verbose and interactive command modes.
-#
-# On Linux, `--reflink=auto` keeps a Btrfs or XFS copy instant when the file
-# system can do it, and `--sparse=always` keeps the holes of a zero-filled file.
-# macOS `cp` has no such options.
-if [[ $OSTYPE == linux* ]]; then
-  alias cp='command cp -vi --reflink=auto --sparse=always'
-else
-  alias cp='command cp -vi'
-fi
-alias mv='command mv -vi'
-
-# A shortcut to the chezmoi source directory.
-alias dot='cd $HOME/.local/share/chezmoi'
+# `cp`, `mv` and `dot` are abbreviations in `30-abbr`, so the history keeps the
+# full command. This file holds the names that must stay an alias.
 
 # Enable colorized long listing with human-readable size- and ISO-8601 date formats.
 # The time style is inherited from the TIME_STYLE environment variable.
