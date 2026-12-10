@@ -74,8 +74,12 @@ function script_trap_exit() {
   # Return the terminal to a sane state. A program that the script runs can
   # leave a raw mode behind, and every later line of the `chezmoi apply` output
   # then starts where the previous one stopped, which reads as a staircase.
-  if [[ -t 0 ]]; then
-    stty sane 2>/dev/null || true
+  #
+  # `/dev/tty` is the terminal of the process, so this works when the script
+  # runs with a redirected stdin or stdout. A run with no terminal, such as a
+  # cron job, skips the call.
+  if [[ -w /dev/tty ]]; then
+    stty sane < /dev/tty 2>/dev/null || true
   fi
 
   # Remove Cron mode script log
