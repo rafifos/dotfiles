@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC1009,1036,SC1054,SC1056,SC1072,SC1073,SC1083
+
+# Removes the caches that the Zsh configuration writes.
+#
+# A cache holds the output of a program and a file name, so a stale entry keeps
+# an old completion or an old `tool init zsh` text after the configuration
+# changes. This script runs when `.zimrc` or `modules.zsh` changes, and it also
+# checks the age of the module files, so a change of a single module is caught.
+#
+# hash: {{ include "dot_config/zsh/zimrc" | sha256sum }}{{ include "dot_config/zsh/modules.zsh" | sha256sum }}
+
+{{ template "shellscript" -}}
+
+readonly zsh_source_dir="{{ .chezmoi.sourceDir }}/dot_config/zsh"
+readonly zsh_config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
+readonly smartcache_dir="${ZSH_SMARTCACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh-smartcache}"
+readonly site_functions_dir="${XDG_DATA_HOME:-$HOME/.local/share}/zsh/site-functions"
+
+# The newest module file decides whether a cache is out of date.
+newest_source=$(find "$zsh_source_dir" -type f \( -name '*.zsh' -o -name 'zimrc' \) -newer "$smartcache_dir" -print -quit 2>/dev/null)
+
+if [[ -z $newest_source && -d $smartcache_dir ]]; then
+  pretty_print "The Zsh caches are current, nothing to remove"
+  exit 0
+fi
+
+for cache_path in "$smartcache_dir" "$site_functions_dir"; do
+  if [[ -e $cache_path ]]; then
+    rm -rf -- "$cache_path"
+    pretty_print "Removed $cache_path"
+  fi
+done
+
+for cache_file in "$zsh_config_dir/.zcompdump" "$zsh_config_dir/.zcompdump.zwc" "$zsh_config_dir/.zcompdump.dat"; do
+  if [[ -e $cache_file ]]; then
+    rm -f -- "$cache_file"
+    pretty_print "Removed $cache_file"
+  fi
+done
+
+pretty_print "The next Zsh start rebuilds the caches"
